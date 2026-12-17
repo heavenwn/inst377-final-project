@@ -1,0 +1,35 @@
+<html>
+
+<head>
+    <title>Stay Inspired</title>
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js" 
+    integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao=" 
+    crossorigin="anonymous"></script>
+    <script src="Home.js" defer></script>
+    <link rel="stylesheet" href="format.css">
+</head>
+
+<body>
+    <h1>Stay Inspired</h1>
+
+    <nav>
+        <a href="Home.html">Home</a>
+        <a href="Favorites.html">Favorites</a>
+        <a href="About.html">About</a>
+        <a href="Help.html">Help</a>
+    </nav>
+
+    <h2>Find Your Inspiration Today!</h2>
+
+    <div class="quote-box">
+        <p id="quote"></p>
+        <p id="author"></p>
+    </div>
+
+    <button onclick="loadQuote()">New Quote</button>
+    <button onclick="saveFavorite()">Save to Favorites</button>
+
+    <p id="saveConfirmation"></p>
+</body>
+
+</html>

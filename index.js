@@ -1,14 +1,13 @@
 const express = require('express');
 const bodyParser = require('body-parser');
 const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
 const dotenv = require('dotenv');
 
 const app = express();
 const port = 3000;
 dotenv.config();
 
-app.use(bodyParser.json());
+app.use(bodyParser.json());  
 app.use(express.static(__dirname + '/public'));
 
 // Initialize Supabase Client
@@ -17,13 +16,24 @@ const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
 
 app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/Home.html', { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+app.get('/quotes', async (req, res) => {
+  console.log('Attempting to get a Quote');
 
-  const { data, error } = await supabase.from('customer').select();
+  const quote = await fetch(
+    'https://zenquotes.io/api/random',
+  ).then((result) => result.json());
+
+  res.json(quote);
+});
+
+
+app.get('/favorites', async (req, res) => {
+  console.log('Attempting to get all Favorites');
+
+  const { data, error } = await supabase.from('favorites').select();
 
   if (error) {
     console.log(`Error: ${JSON.stringify(error)}`);
@@ -37,30 +47,27 @@ app.get('/customers', async (req, res) => {
   }
 });
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
+app.post('/favorites', async (req, res) => {
+  console.log('Attempting to add Favorite');
   console.log(`Request: ${JSON.stringify(req.body)}`);
 
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
+  const quote = req.body.quote;
+  const author = req.body.author;
 
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
+  if (!quote || !author) {
     res.statusCode = 400;
     res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
+      message: `Quote and author is required`,
     });
     return;
   }
 
   const { data, error } = await supabase
-    .from('customer')
+    .from('favorites')
     .insert([
       {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
+        quote: quote,
+        author: author,
       },
     ])
     .select();
@@ -75,6 +82,28 @@ app.post('/customer', async (req, res) => {
     console.log(`Saved Data: ${JSON.stringify(data)}`);
     res.json(data);
   }
+});
+
+app.delete('/favorites/:id', async (req, res) => {
+  console.log('Attempting to remove Favorite');
+
+  const id = req.params.id;
+
+  const{ error } = await supabase
+    .from('favorites')
+    .delete()
+    .eq('id', id);
+
+    if (error) {
+      res.statusCode = 500;
+      res.json({
+      message: 'An error occurred when removing your quote',
+    });
+    } else {
+      res.json({
+        message: 'Quote removed successfully',
+      });
+    }
 });
 
 app.listen(port, () => {
