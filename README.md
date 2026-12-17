@@ -46,6 +46,7 @@ You can test the application manually by
 - DELETE /favorites/:id: Removes a saved quote based on its id
 
 ### Known Bugs
+- Depending on the ZenQuotes API response time, quotes might take several seconds to load
 - The ZenQuotes API has a request limit, which may prevent new quotes from loading into the text box temporarily
 - Saved quotes are shared across users since the website does not currently have individual accounts
 

@@ -17,6 +17,8 @@ async function saveFavorite() {
 }
 
 async function loadQuote() {
+  document.getElementById('quote').innerText = 'Loading quote...';
+  document.getElementById('author').innerText = '';
   await fetch('/quotes')
     .then((result) => result.json())
     .then((resultJson) => {
